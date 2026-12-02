@@ -3,8 +3,15 @@ def seed(conn):
         "INSERT INTO study_desks(code,room,rear_clearance_mm,keyboard_width_mm) "
         "VALUES ('R-E07','临河室东墙第七桌',130,310) ON CONFLICT DO NOTHING"
     )
+    # Same-row neighbours used by the paired reservation flow.
+    conn.execute(
+        "INSERT INTO study_desks(code,room,rear_clearance_mm,keyboard_width_mm) VALUES "
+        "('R-W03','滨河室西墙排',150,300),"
+        "('R-W04','滨河室西墙排',150,340) ON CONFLICT DO NOTHING"
+    )
     for code, machine, base, width, height in (
         ("FELT-L","PS-331",45,400,220), ("FELT-M","PS-332",100,520,260), ("FELT-H","PS-333",55,520,320),
+        ("FELT-J","PS-334",50,460,240), ("FELT-K","PS-335",60,500,280),
     ):
         conn.execute(
             "INSERT INTO felt_screens(code,serial,base_depth_mm,width_mm,height_mm) "

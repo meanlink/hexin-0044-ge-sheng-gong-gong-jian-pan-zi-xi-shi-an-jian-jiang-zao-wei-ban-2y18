@@ -2,8 +2,8 @@ from fastapi import APIRouter, Depends
 
 from core.access import allow
 from core.db import transaction
-from domain import candidates, installation, power_grid, reservations, room, surveys
-from domain.contracts import Code, DeskEntry, FitEntry, GridEntry
+from domain import candidates, installation, pairing, power_grid, reservations, room, surveys
+from domain.contracts import Code, DeskEntry, FitEntry, GridEntry, PairEntry, PairVerifyEntry
 
 router = APIRouter()
 
@@ -67,3 +67,24 @@ def fit(key: int, _user=Depends(allow())):
 def verify(key: int, body: GridEntry, user=Depends(allow("admin"))):
     with transaction() as conn:
         return installation.observe(conn,key,body.points_dba,user["id"])
+
+
+@router.post("/paired-reservations", status_code=201, tags=["Paired installation"])
+def reserve_a_pair(body: PairEntry, user=Depends(allow("operator", "admin"))):
+    with transaction() as conn:
+        pair, replayed = pairing.reserve_pair(
+            conn, body.survey_a, body.survey_b, body.idempotency_key, user["id"]
+        )
+        return {**pair, "replayed": replayed}
+
+
+@router.get("/paired-reservations/{key}", tags=["Paired installation"])
+def read_pair(key: int, _user=Depends(allow())):
+    with transaction() as conn:
+        return pairing.detail(conn, key)
+
+
+@router.post("/paired-reservations/{key}/verify", tags=["Paired installation"])
+def verify_a_pair(key: int, body: PairVerifyEntry, user=Depends(allow("admin"))):
+    with transaction() as conn:
+        return pairing.verify_pair(conn, key, body.after_a, body.after_b, user["id"])

@@ -33,3 +33,6 @@ target/
 *.o
 *.obj
 .DS_Store
+
+# 本地无容器运行时（嵌入式 PostgreSQL、venv、数据与日志）
+.runtime/
